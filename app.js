@@ -39,7 +39,7 @@ const span = c => c.when === 'weekend' ? weekend(0) : c.when === 'next' ? weeken
 
 /* Pieces */
 const picture = (e, lazy = true) => el('div', { class: 'pic' }, web(e.image) && el('img', { src: e.image, alt: '', loading: lazy ? 'lazy' : 'eager', referrerpolicy: 'no-referrer', onerror: x => x.target.remove() }))
-const price = e => e.price === 0 ? el('span', { class: 'price free' }, 'Free') : e.price ? el('span', { class: 'price' }, el('small', {}, 'from '), money(e.price)) : e.low ? el('span', { class: 'price' }, el('small', {}, 'resale from '), money(e.low)) : el('span', { class: 'price none' }, 'Price on event page')
+const price = e => e.soldOut && e.low < (e.price ?? Infinity) ? el('span', { class: 'price' }, el('small', {}, 'resale from '), money(e.low)) : e.price === 0 ? el('span', { class: 'price free' }, 'Free') : e.price ? el('span', { class: 'price' }, el('small', {}, 'from '), money(e.price)) : e.low ? el('span', { class: 'price' }, el('small', {}, 'resale from '), money(e.low)) : el('span', { class: 'price none' }, 'Price on event page')
 const card = e => el('a', { class: 'card', href: '/e/' + e.id },
   el('div', { class: 'top' }, picture(e), el('div', { class: 'text' }, el('div', { class: 'when' }, [nice(e.date), clock(e.start)].filter(Boolean).join(', ')), el('h3', {}, e.title), el('div', { class: 'where' }, [e.venue, e.city].filter(Boolean).join(', ')))),
   el('div', { class: 'stub' }, price(e), e.cancelled ? el('span', { class: 'flag' }, 'Cancelled') : e.soldOut ? el('span', { class: 'flag' }, 'Sold out') : ''))
@@ -105,6 +105,9 @@ async function event(id) {
   if (mine !== turn) return
   document.title = `${e.title} · EventJim`
   const official = e.offers.filter(o => o.kind === 'official'), resale = e.offers.filter(o => o.kind === 'resale')
+  // When the official tickets are gone, the cheapest reseller is the way in.
+  const cheapest = [...resale].sort((a, b) => a.price - b.price)[0], closed = e.cancelled || e.gone
+  const next = !closed && e.soldOut && cheapest ? ['Resale tickets from ' + money(cheapest.price), cheapest.url] : [closed || e.soldOut || e.price === undefined ? 'Open event page' : e.price ? 'Get tickets from ' + money(e.price) : 'Free: open event page', e.link]
   const offer = o => el('a', { class: 'offer', href: web(o.url), target: '_blank', rel: 'noopener' }, el('span', {}, o.seller, o.fees && el('small', {}, 'fees included')), el('b', {}, o.price === 0 ? 'Free' : money(o.price)))
   const address = [e.address?.includes(e.city) ? e.address : [e.address, e.city].filter(Boolean).join(', ')].filter(Boolean).join(), where = [e.venue, address].filter(Boolean).join(', ')
   const heart = el('button', { class: 'big calm' }), label = () => { heart.textContent = kept.has(e.id) ? 'Saved ✓' : 'Save'; heart.setAttribute('aria-pressed', String(kept.has(e.id))) }
@@ -117,7 +120,7 @@ async function event(id) {
   show(el('a', { class: 'back', href: '/', onclick: x => { if (history.state?.inside) { x.preventDefault(); x.stopPropagation(); history.back() } } }, '← All events'),
     el('article', { class: 'event' },
       el('div', {}, picture(e, false), el('h1', {}, e.title),
-        (e.gone || e.cancelled || e.soldOut) && el('p', { class: 'note' }, el('b', {}, e.cancelled ? 'Cancelled or postponed. ' : e.soldOut ? 'Sold out. ' : 'No source lists this event any more. '), 'Check the event’s own page.'),
+        (e.gone || e.cancelled || e.soldOut) && el('p', { class: 'note' }, el('b', {}, e.cancelled ? 'Cancelled or postponed. ' : e.soldOut ? 'Sold out. ' : 'No source lists this event any more. '), e.soldOut && !closed && cheapest ? 'Resellers still have tickets.' : 'Check the event’s own page.'),
         el('p', { class: 'fact' }, el('b', {}, day(e.date, { weekday: 'long', month: 'long', day: 'numeric' })), el('span', {}, times || 'No source gives a time')),
         e.times?.length && el('p', { class: 'fact' }, el('b', {}, 'Entry times'), el('span', {}, e.times.map(clock).join(', '))),
         where && el('p', { class: 'fact' }, el('b', {}, e.venue ?? e.city), el('span', {}, address, ' ', el('a', { href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(where), target: '_blank', rel: 'noopener' }, 'Directions'))),
@@ -127,7 +130,7 @@ async function event(id) {
       el('aside', { class: 'side' },
         official.length ? [el('h2', {}, 'Official price'), official.map(offer)] : [el('h2', {}, 'Official price'), el('p', { class: 'hint' }, 'We could not find it. See the event’s page.')],
         resale.length > 0 && [el('h2', {}, 'Resellers'), el('p', { class: 'hint' }, 'Other people’s tickets. Fees may be added.'), resale.map(offer)],
-        el('div', { class: 'actions' }, web(e.link) && el('a', { class: 'big', href: e.link, target: '_blank', rel: 'noopener' }, e.price > 0 ? 'Get tickets from ' + money(e.price) : e.price === 0 ? 'Free: open event page' : 'Open event page'), e.guests.map(g => el('a', { class: 'big calm', href: web(g.url), target: '_blank', rel: 'noopener' }, `See who’s going on ${g.name}`)), share, heart, el('button', { class: 'big calm', onclick: () => calendar(e, where) }, 'Add to calendar'))),
+        el('div', { class: 'actions' }, web(next[1]) && el('a', { class: 'big', href: next[1], target: '_blank', rel: 'noopener' }, next[0]), e.guests.map(g => el('a', { class: 'big calm', href: web(g.url), target: '_blank', rel: 'noopener' }, `See who’s going on ${g.name}`)), share, heart, el('button', { class: 'big calm', onclick: () => calendar(e, where) }, 'Add to calendar'))),
       el('div', {}, el('h2', {}, 'Where this comes from'), el('p', { class: 'sources' }, e.sources.map(s => el('a', { href: web(s.url), target: '_blank', rel: 'noopener' }, s.name + (s.own ? ' (own page)' : '')))))))
   scrollTo(0, 0)
 }
