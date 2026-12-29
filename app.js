@@ -44,7 +44,7 @@ const card = e => el('a', { class: 'card', href: '/e/' + e.id },
   el('div', { class: 'top' }, picture(e), el('div', { class: 'text' }, el('div', { class: 'when' }, [nice(e.date), clock(e.start)].filter(Boolean).join(', ')), el('h3', {}, e.title), el('div', { class: 'where' }, [e.venue, e.city].filter(Boolean).join(', ')))),
   el('div', { class: 'stub' }, price(e), e.cancelled ? el('span', { class: 'flag' }, 'Cancelled') : e.soldOut ? el('span', { class: 'flag' }, 'Sold out') : ''))
 const message = (title, text, ...more) => el('div', { class: 'message' }, el('img', { src: '/mark.svg', alt: '' }), el('h2', {}, title), el('p', {}, text), ...more)
-const show = (...x) => main.replaceChildren(...x)
+const show = (...x) => main.replaceChildren(...x.filter(Boolean))
 
 /* The list */
 let turn = 0, status
