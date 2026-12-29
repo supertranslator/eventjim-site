@@ -16,7 +16,7 @@ button { cursor: pointer; }
 header { position: sticky; top: 0; z-index: 1000; background: var(--ground); border-bottom: 1px solid var(--line); }
 header .wide { display: flex; align-items: center; gap: 14px; height: 72px; }
 header .logo { flex: none; display: block; }
-header .logo img { display: block; height: 42px; }
+header .logo img { display: block; height: 42px; width: auto; }
 .search { flex: 1; min-width: 0; max-width: 460px; margin-left: auto; height: 46px; padding: 0 18px; border: 2px solid var(--line); border-radius: 23px; background: var(--paper); }
 .search:focus { outline: none; border-color: var(--hot); }
 .saved { flex: none; height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: var(--tint); color: var(--deep); font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: 6px; }
@@ -68,7 +68,7 @@ h2 { margin: 34px 0 12px; font-size: 24px; font-weight: 800; letter-spacing: -.0
 .event .fact b { display: block; font-weight: 700; }
 .event .fact span { color: var(--soft); font-size: 16px; }
 .about { font-size: 19px; }
-.side { position: sticky; top: 92px; padding: 22px; border-radius: 22px; background: var(--paper); }
+.side { grid-row: 1 / span 2; grid-column: 2; position: sticky; top: 92px; padding: 22px; border-radius: 22px; background: var(--paper); }
 .side h2 { margin: 0 0 4px; }
 .side h2:not(:first-child) { margin-top: 22px; }
 .side .hint { margin: 0 0 8px; font-size: 14px; color: var(--soft); }
@@ -82,7 +82,7 @@ h2 { margin: 34px 0 12px; font-size: 24px; font-weight: 800; letter-spacing: -.0
 .sources a { display: inline-block; margin: 0 14px 8px 0; }
 footer { margin-top: 70px; padding: 26px 0 40px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
 .plain { max-width: 720px; } .plain h1 { font-size: 44px; }
-@media (max-width: 860px) { .event { grid-template-columns: minmax(0, 1fr); gap: 20px; } .side { position: static; } }
+@media (max-width: 860px) { .event { grid-template-columns: minmax(0, 1fr); gap: 20px; } .side { position: static; grid-row: auto; grid-column: auto; } }
 @media (max-width: 620px) {
   body { font-size: 16px; }
   header .wide { flex-wrap: wrap; height: auto; padding-top: 10px; padding-bottom: 10px; gap: 10px; }

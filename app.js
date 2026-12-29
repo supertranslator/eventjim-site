@@ -8,7 +8,7 @@ const KINDS = { music: 'Music', nightlife: 'Nightlife', comedy: 'Comedy', theate
 const el = (tag, attrs = {}, ...kids) => {
   const e = document.createElement(tag)
   for (const [k, v] of Object.entries(attrs)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v)
-  e.append(...kids.flat().filter(x => x !== undefined && x !== null && x !== false && x !== ''))
+  e.append(...kids.flat(Infinity).filter(x => x !== undefined && x !== null && x !== false && x !== ''))
   return e
 }
 const web = u => /^https?:\/\//.test(u ?? '') ? u : undefined
@@ -123,12 +123,12 @@ async function event(id) {
         where && el('p', { class: 'fact' }, el('b', {}, e.venue ?? e.city), el('span', {}, address, ' ', el('a', { href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(where), target: '_blank', rel: 'noopener' }, 'Directions'))),
         e.about && el('p', { class: 'about' }, e.about),
         (e.organizer || e.age !== undefined) && el('p', { class: 'fact' }, el('span', {}, [e.organizer && `By ${e.organizer}`, e.age ? `Ages ${e.age} and over` : e.age === 0 ? 'All ages' : ''].filter(Boolean).join('. '))),
-        e.conflicts.length > 0 && el('div', { class: 'note' }, el('b', {}, 'The sources disagree'), ...e.conflicts.map(c => el('div', {}, c))),
-        el('h2', {}, 'Where this comes from'), el('p', { class: 'sources' }, e.sources.map(s => el('a', { href: web(s.url), target: '_blank', rel: 'noopener' }, s.name + (s.own ? ' (own page)' : ''))))),
+        e.conflicts.length > 0 && el('div', { class: 'note' }, el('b', {}, 'The sources disagree'), ...e.conflicts.map(c => el('div', {}, c)))),
       el('aside', { class: 'side' },
         official.length ? [el('h2', {}, 'Official price'), official.map(offer)] : [el('h2', {}, 'Official price'), el('p', { class: 'hint' }, 'We could not find it. See the event’s page.')],
         resale.length > 0 && [el('h2', {}, 'Resellers'), el('p', { class: 'hint' }, 'Other people’s tickets. Fees may be added.'), resale.map(offer)],
-        el('div', { class: 'actions' }, web(e.link) && el('a', { class: 'big', href: e.link, target: '_blank', rel: 'noopener' }, e.price > 0 ? 'Get tickets from ' + money(e.price) : e.price === 0 ? 'Free: open event page' : 'Open event page'), e.guests.map(g => el('a', { class: 'big calm', href: web(g.url), target: '_blank', rel: 'noopener' }, `See who’s going on ${g.name}`)), share, heart, el('button', { class: 'big calm', onclick: () => calendar(e, where) }, 'Add to calendar')))))
+        el('div', { class: 'actions' }, web(e.link) && el('a', { class: 'big', href: e.link, target: '_blank', rel: 'noopener' }, e.price > 0 ? 'Get tickets from ' + money(e.price) : e.price === 0 ? 'Free: open event page' : 'Open event page'), e.guests.map(g => el('a', { class: 'big calm', href: web(g.url), target: '_blank', rel: 'noopener' }, `See who’s going on ${g.name}`)), share, heart, el('button', { class: 'big calm', onclick: () => calendar(e, where) }, 'Add to calendar'))),
+      el('div', {}, el('h2', {}, 'Where this comes from'), el('p', { class: 'sources' }, e.sources.map(s => el('a', { href: web(s.url), target: '_blank', rel: 'noopener' }, s.name + (s.own ? ' (own page)' : '')))))))
   scrollTo(0, 0)
 }
 function calendar(e, where) {
