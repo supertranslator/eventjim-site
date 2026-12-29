@@ -128,7 +128,7 @@ async function event(id) {
       el('aside', { class: 'side' },
         official.length ? [el('h2', {}, 'Official price'), official.map(offer)] : [el('h2', {}, 'Official price'), el('p', { class: 'hint' }, 'We could not find it. See the event’s page.')],
         resale.length > 0 && [el('h2', {}, 'Resellers'), el('p', { class: 'hint' }, 'Other people’s tickets. Fees may be added.'), resale.map(offer)],
-        el('div', { class: 'actions' }, web(e.link) && el('a', { class: 'big', href: e.link, target: '_blank', rel: 'noopener' }, e.price > 0 ? 'Get tickets' : 'Open event page'), e.guests.map(g => el('a', { class: 'big calm', href: web(g.url), target: '_blank', rel: 'noopener' }, `See who’s going on ${g.name}`)), share, heart, el('button', { class: 'big calm', onclick: () => calendar(e, where) }, 'Add to calendar')))))
+        el('div', { class: 'actions' }, web(e.link) && el('a', { class: 'big', href: e.link, target: '_blank', rel: 'noopener' }, e.price > 0 ? 'Get tickets from ' + money(e.price) : e.price === 0 ? 'Free: open event page' : 'Open event page'), e.guests.map(g => el('a', { class: 'big calm', href: web(g.url), target: '_blank', rel: 'noopener' }, `See who’s going on ${g.name}`)), share, heart, el('button', { class: 'big calm', onclick: () => calendar(e, where) }, 'Add to calendar')))))
   scrollTo(0, 0)
 }
 function calendar(e, where) {
